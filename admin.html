@@ -1,67 +1,210 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ir3d3um admin</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | ir3d3um</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-:root{--bg:#e5e7e1;--card:#dcdfd8;--ink:#1a1f2b;--soft:#4a5060;--seal:#a3322b;--line:#1a1f2b33;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#15181f;--card:#1c2029;--ink:#e6e4dc;--soft:#a5a9b4;--seal:#d4655c;--line:#e6e4dc33;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:1rem}
-main{max-width:44rem;margin:0 auto}h1{font:500 2rem Georgia,serif;margin:.5rem 0 1rem}h2{font:500 1.3rem Georgia,serif;margin:0 0 .5rem}
-.box{background:var(--card);padding:1rem;margin:0 0 1rem;border:1px solid var(--line);border-radius:4px}
-label{display:block;font-size:.85rem;color:var(--soft);margin:.7rem 0 .2rem}
-input,select,textarea{font:inherit;width:100%;padding:.6rem;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink)}
-button{font:inherit;cursor:pointer;background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:.6rem 1rem;margin:.8rem .4rem 0 0}
-button.alt{background:transparent;color:var(--ink);border:1px solid var(--ink)}button.del{background:transparent;color:var(--seal);border:1px solid var(--seal)}
-.item{display:grid;gap:1rem}.item img{width:100%;max-height:220px;object-fit:contain;background:var(--bg)}
-@media(min-width:600px){.item{grid-template-columns:140px 1fr}}
-#msg{min-height:1.5rem;color:var(--soft)}.small{font-size:.85rem;color:var(--soft)}
-</style></head><body><main>
-<h1>ir3d3um admin</h1><p id="msg"></p>
-<section id="login" class="box"><h2>Sign in</h2>
-<p class="small">Uses a GitHub access token limited to this one repository. Nothing is sent anywhere except GitHub.</p>
-<form id="lf"><label>GitHub username</label><input id="lo" required autocapitalize="none">
-<label>Repository name</label><input id="lr" required autocapitalize="none">
-<label>Branch</label><input id="lbr" value="main" autocapitalize="none">
-<label>Access token</label><input id="lt" type="password" required autocomplete="off">
-<label><input id="rm" type="checkbox" style="width:auto"> Remember me on this device</label>
-<button>Sign in</button></form></section>
+.adm{padding-top:1.4rem;padding-bottom:4rem}
+.adm h1{font:400 2rem var(--serif);margin:0 0 .3rem}
+.adm h2{font:500 1.4rem var(--serif);margin:0 0 .6rem}
+.adm .hint{color:var(--ink-soft);font-size:.88rem;margin:.2rem 0 .8rem}
+.pubbar{position:sticky;top:0;z-index:30;background:var(--bar);border-bottom:1px solid var(--line)}
+.pubbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;min-height:64px}
+.pubbar .brand span{font-size:1.4rem}
+.pubstate{color:var(--ink-soft);font-size:.92rem}
+.pubstate.dirty{color:var(--seal);font-weight:500}
+.atabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 1.2rem}
+.atabs button{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:999px;padding:.5rem 1rem;font:500 .95rem var(--sans);cursor:pointer}
+.atabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stack{display:grid;gap:1rem}
+.item{display:grid;gap:1rem;background:var(--card);border-radius:var(--r);padding:1rem;box-shadow:var(--shadow)}
+@media(min-width:640px){.item{grid-template-columns:150px 1fr}}
+.item img{width:100%;max-height:200px;object-fit:contain;background:var(--tile);border-radius:var(--r-sm)}
+.item .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+.new{outline:2px solid var(--seal);outline-offset:-2px}
+.irform textarea.tall{min-height:16rem;font-family:var(--sans);line-height:1.5}
+.fmt{font-size:.82rem;color:var(--ink-soft);background:var(--tile);border-radius:var(--r-sm);padding:.6rem .8rem;margin:0}
+#msg{min-height:1.4rem;font-size:.92rem;color:var(--ink-soft);margin:.4rem 0 0}
+#msg.bad{color:var(--seal)}
+.danger{color:var(--seal)!important;border-color:var(--seal)!important}
+</style>
+</head>
+<body>
+<div class="pubbar"><div class="wrap">
+  <a class="brand" href="index.html" target="_blank" rel="noopener"><span>ir3d3um admin</span></a>
+  <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
+    <span class="pubstate" id="pubstate">Not signed in</span>
+    <button class="btn" id="publish" type="button" hidden>Publish all changes</button>
+    <button class="btn ghost small" id="out" type="button" hidden>Sign out</button>
+  </div>
+</div></div>
+<main class="wrap adm">
+<p id="msg" role="status"></p>
+
+<section id="login" class="panel" style="max-width:32rem;margin-top:1rem">
+  <h1>Sign in</h1>
+  <p class="hint">Use your private GitHub access token (Iridium1 only, Contents read and write). It is sent only to GitHub.</p>
+  <form id="lf" class="irform">
+    <div class="row2"><label>GitHub username<input id="lo" value="ir3d3um" required autocapitalize="none"></label>
+    <label>Repository<input id="lr" value="Iridium1" required autocapitalize="none"></label></div>
+    <label>Access token<input id="lt" type="password" required autocomplete="off"></label>
+    <label class="chk"><input id="rm" type="checkbox"> Remember me on this device</label>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+</section>
+
 <div id="app" hidden>
-<section class="box"><h2>Add artwork</h2>
-<form id="add"><label>Photo</label><input id="afile" type="file" accept="image/*" required>
-<label>Title</label><input id="at"><label>Size</label><input id="asz" placeholder="e.g. 8 × 12 in"><label>Medium</label><input id="amd" placeholder="e.g. Pen and ink on handmade paper">
-<label>Price</label><input id="apr" placeholder="e.g. ₹12,000 (blank = price on request)">
-<label>Status</label><select id="ast"><option value="available">Available</option><option value="sold">Sold</option></select>
-<label>Description</label><textarea id="acp" rows="2"></textarea><button>Upload and publish</button></form></section>
-<section class="box"><h2>Sale or event banner</h2><p class="small">Shown at the top of the site for everyone. Leave it blank to hide it.</p><textarea id="ann" rows="2" placeholder="e.g. Festive sale: 10% off originals until 30 Nov"></textarea><button id="annsave" type="button">Save banner</button></section>
-<section><h2>Your artworks</h2><p class="small">Change anything below, then press Save changes. The first artwork appears first on the site.</p>
-<div id="list"></div><button id="save">Save changes</button><button id="out" class="alt">Sign out</button></section></div>
+  <div class="atabs" role="tablist">
+    <button type="button" data-tab="art" aria-selected="true">Artworks</button>
+    <button type="button" data-tab="blog">Blog</button>
+    <button type="button" data-tab="text">Page text</button>
+    <button type="button" data-tab="about">About</button>
+    <button type="button" data-tab="pol">Policies</button>
+    <button type="button" data-tab="ban">Sale banner</button>
+  </div>
+  <p class="hint">Make all the changes you want across these tabs. Nothing goes live until you press <strong>Publish all changes</strong>; then everything goes live together within a minute or two.</p>
+
+  <section data-pane="art">
+    <div class="panel" style="margin-bottom:1.2rem"><h2>Add an artwork</h2>
+      <form id="addart" class="irform" style="max-width:none">
+        <label>Photo<input type="file" id="aphoto" accept="image/*" required></label>
+        <div class="row2"><label>Title<input id="atitle"></label><label>Size<input id="asize" placeholder="e.g. 8 x 12 in"></label></div>
+        <div class="row2"><label>Medium<input id="amedium" placeholder="e.g. Pen and ink on handmade paper"></label><label>Price<input id="aprice" placeholder="e.g. Rs 12,000 (blank = price on request)"></label></div>
+        <div class="row2"><label>Status<select id="astatus"><option value="available">Available</option><option value="sold">Sold</option></select></label><span></span></div>
+        <label>Description<textarea id="adesc" rows="2"></textarea></label>
+        <button class="btn" type="submit">Add to the list</button>
+      </form></div>
+    <h2>Artworks in the shop</h2><p class="hint">First in the list = first in the shop. Use the arrows to reorder.</p>
+    <div class="stack" id="artlist"></div>
+  </section>
+
+  <section data-pane="blog" hidden>
+    <div class="panel" style="margin-bottom:1.2rem"><h2 id="bhead">New blog post</h2>
+      <form id="bform" class="irform" style="max-width:none">
+        <label>Title<input id="btitle" required></label>
+        <div class="row2"><label>Date<input id="bdate" type="date" required></label><label>Status<select id="bstatus"><option value="draft">Draft (hidden)</option><option value="published">Published</option></select></label></div>
+        <p class="hint" style="margin:0">A published post with a future date goes live on that date by itself.</p>
+        <label>Cover photo (optional)<input type="file" id="bcover" accept="image/*"></label>
+        <label>Short summary (shown on the blog list)<textarea id="bexcerpt" rows="2"></textarea></label>
+        <label>Post text<textarea id="bbody" class="tall" required></textarea></label>
+        <p class="fmt">Formatting: leave a blank line between paragraphs. Start a line with <b>## </b> for a heading, <b>- </b> for a bullet, <b>1. </b> for a numbered list. <b>**bold**</b> for bold. <b>[link text](https://...)</b> for a link.</p>
+        <div class="row" style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" type="submit" id="bsave">Add post</button><button class="btn ghost" type="button" id="bcancel" hidden>Cancel editing</button></div>
+      </form></div>
+    <h2>Posts</h2><div class="stack" id="bloglist"></div>
+  </section>
+
+  <section data-pane="text" hidden><div class="panel"><h2>Page text</h2><p class="hint">Headings and short texts used across the site.</p>
+    <div class="irform" style="max-width:none" id="textfields"></div></div></section>
+
+  <section data-pane="about" hidden><div class="panel"><h2>About page</h2>
+    <div class="irform" style="max-width:none" id="aboutfields"></div></div></section>
+
+  <section data-pane="pol" hidden><div class="panel"><h2>Policies page</h2>
+    <div class="irform" style="max-width:none" id="polfields"></div></div></section>
+
+  <section data-pane="ban" hidden><div class="panel" style="max-width:40rem"><h2>Sale or event banner</h2>
+    <p class="hint">Shown across the top of every page. Leave blank to hide it.</p>
+    <div class="irform"><label>Banner text<textarea id="ann" rows="2" placeholder="e.g. Festive sale: 10% off originals until 30 Nov"></textarea></label></div></div></section>
+</div>
 </main>
 <script>
-var $=function(s){return document.querySelector(s)},S={},items=[];
-function msg(t,bad){var m=$("#msg");m.textContent=t;m.style.color=bad?"var(--seal)":"var(--soft)"}
-function enc(s){return btoa(unescape(encodeURIComponent(s)))}
-function dec(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))}
-function api(p,o){o=o||{};var get=!o.method;return fetch("https://api.github.com/repos/"+S.o+"/"+S.r+"/contents/"+p+(get?"?ref="+encodeURIComponent(S.b):""),{method:o.method||"GET",headers:{Authorization:"Bearer "+S.t,Accept:"application/vnd.github+json"},body:o.body}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||r.status);return j})})}
-function save(m){return api("artworks.json",{method:"PUT",body:JSON.stringify({message:m,content:enc(JSON.stringify(items,null,2)),sha:S.sha,branch:S.b})}).then(function(j){S.sha=j.content.sha;msg("Saved. The live site updates in a minute or two.")})}
-function load(){msg("Loading\u2026");return api("artworks.json").then(function(j){S.sha=j.sha;items=JSON.parse(dec(j.content));$("#login").hidden=true;$("#app").hidden=false;render();msg("");api("site.json").then(function(s){S.ann=s.sha;$("#ann").value=JSON.parse(dec(s.content)).announcement||""}).catch(function(){})})}
-function render(){var L=$("#list");L.innerHTML="";items.forEach(function(a,i){var d=document.createElement("div");d.className="box item";
-d.innerHTML='<img src="'+a.file+'" alt=""><div><label>Title</label><input data-k="title"><label>Size</label><input data-k="size"><label>Medium</label><input data-k="medium"><label>Price</label><input data-k="price" placeholder="blank = price on request"><label>Status</label><select data-k="status"><option value="available">Available</option><option value="sold">Sold</option></select><label>Description</label><textarea data-k="description" rows="2"></textarea><div><button type="button" class="alt" data-a="up">\u2191</button><button type="button" class="alt" data-a="down">\u2193</button><button type="button" class="del" data-a="del">Delete</button></div></div>';
-d.querySelectorAll("[data-k]").forEach(function(f){f.value=a[f.dataset.k]||"";f.oninput=function(){a[f.dataset.k]=f.value}});
-d.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){act(i,b.dataset.a)}});L.appendChild(d)})}
-function act(i,k){
-if(k==="del"){if(!confirm("Delete this artwork from the site?"))return;var a=items.splice(i,1)[0];msg("Deleting\u2026");
-save("Remove artwork").then(function(){render();var fs=[a.file,a.thumb,a.view].filter(function(x,i,r){return x&&r.indexOf(x)===i});return Promise.all(fs.map(function(p){return api(p).then(function(f){return api(p,{method:"DELETE",body:JSON.stringify({message:"Remove image",sha:f.sha,branch:S.b})})}).catch(function(){})}))}).catch(function(x){msg("Error: "+x.message,1)});return}
-var j=k==="up"?i-1:i+1;if(j<0||j>=items.length)return;var t=items[i];items[i]=items[j];items[j]=t;render();msg("Order changed. Press Save changes.")}
-async function shrink(f,L,Q){L=L||1100;Q=Q||.74;var bm=await createImageBitmap(f),k=Math.min(1,L/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return{data:c.toDataURL("image/jpeg",Q).split(",")[1],w:c.width,h:c.height}}
-$("#add").onsubmit=async function(e){e.preventDefault();var f=$("#afile").files[0];if(!f)return;msg("Uploading\u2026");
-try{var s=await shrink(f,1100,.74),sm=await shrink(f,700,.72),id=Date.now(),name="images/art-"+id+".jpg",tn="images/art-"+id+"-thumb.jpg";
-await api(name,{method:"PUT",body:JSON.stringify({message:"Add image",content:s.data,branch:S.b})});
-await api(tn,{method:"PUT",body:JSON.stringify({message:"Add thumbnail",content:sm.data,branch:S.b})});
-var t=$("#at").value;items.unshift({file:name,thumb:tn,view:name,w:sm.w,h:sm.h,title:t,alt:t?"Artwork: "+t:"Artwork by ir3d3um",size:$("#asz").value,medium:$("#amd").value,price:$("#apr").value,status:$("#ast").value,description:$("#acp").value});
-await save("Add artwork");e.target.reset();render()}catch(x){msg("Error: "+x.message,1)}};
-$("#save").onclick=function(){msg("Saving\u2026");save("Update gallery").catch(function(x){msg("Error: "+x.message,1)})};
-$("#annsave").onclick=function(){msg("Saving banner\u2026");api("site.json",{method:"PUT",body:JSON.stringify({message:"Update banner",content:enc(JSON.stringify({announcement:$("#ann").value.trim()},null,2)),sha:S.ann,branch:S.b})}).then(function(j){S.ann=j.content.sha;msg("Banner saved. It shows on the site within a minute or two.")}).catch(function(x){msg("Error: "+x.message,1)})};
-$("#out").onclick=function(){localStorage.removeItem("irAdmin");location.reload()};
-$("#lf").onsubmit=function(e){e.preventDefault();S={o:$("#lo").value.trim(),r:$("#lr").value.trim(),b:$("#lbr").value.trim()||"main",t:$("#lt").value.trim()};
-load().then(function(){if($("#rm").checked)localStorage.setItem("irAdmin",JSON.stringify(S))}).catch(function(x){msg("Could not sign in: "+x.message,1)})};
-try{var sv=JSON.parse(localStorage.getItem("irAdmin"));if(sv){S=sv;load().catch(function(){msg("Please sign in again.",1)})}}catch(e){}
-</script></body></html>
+(function(){
+var $=function(i){return document.getElementById(i)},S={},D={},O={},imgs={},dels=[],editPost=-1;
+function msg(t,bad){var m=$("msg");m.textContent=t||"";m.className=bad?"bad":""}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function b64utf8(s){return btoa(unescape(encodeURIComponent(s)))}
+function fromb64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))))}
+function gh(path,opt){opt=opt||{};return fetch("https://api.github.com/repos/"+S.o+"/"+S.r+path,{method:opt.method||"GET",headers:{Authorization:"Bearer "+S.t,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.message||("GitHub error "+r.status));return j})})}
+function getJSON(p,dflt){return gh("/contents/"+p+"?ref=main").then(function(j){return JSON.parse(fromb64(j.content))}).catch(function(e){if(/Not Found/i.test(e.message))return dflt;throw e})}
+function snap(){return JSON.stringify({a:D.art,b:D.blog,c:D.content,s:D.site})}
+function changes(){var n=0;if(JSON.stringify(D.art)!==O.art)n++;if(JSON.stringify(D.blog)!==O.blog)n++;if(JSON.stringify(D.content)!==O.content)n++;if(JSON.stringify(D.site)!==O.site)n++;return n+Object.keys(imgs).length+dels.length}
+function mark(){var n=changes(),s=$("pubstate");s.textContent=n?"Unpublished changes":"Everything is published";s.className="pubstate"+(n?" dirty":"");$("publish").disabled=!n}
+window.addEventListener("beforeunload",function(e){if(S.t&&changes()){e.preventDefault();e.returnValue=""}});
+
+/* tabs */
+document.querySelectorAll(".atabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".atabs button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});document.querySelectorAll("[data-pane]").forEach(function(p){p.hidden=p.getAttribute("data-pane")!==b.getAttribute("data-tab")})}});
+
+/* images: shrink in the browser */
+function shrink(file,L,Q){return createImageBitmap(file).then(function(bm){var k=Math.min(1,L/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);var u=c.toDataURL("image/jpeg",Q);return{url:u,b64:u.split(",")[1],w:c.width,h:c.height}})}
+function src(p){return imgs[p]?imgs[p].url:p}
+
+/* ---------- artworks */
+function field(label,obj,key,type,rows){var l=el("label","",label),i;if(type==="select"){i=document.createElement("select");[["available","Available"],["sold","Sold"]].forEach(function(o){var op=el("option","",o[1]);op.value=o[0];i.appendChild(op)})}else if(type==="area"){i=document.createElement("textarea");i.rows=rows||2;if(rows>6)i.className="tall"}else{i=document.createElement("input")}i.value=obj[key]||"";i.oninput=i.onchange=function(){obj[key]=i.value;mark()};l.appendChild(i);return l}
+function renderArt(){var L=$("artlist");L.innerHTML="";D.art.forEach(function(a,i){var d=el("div","item"+(imgs[a.file]?" new":""));var im=new Image();im.src=src(a.thumb||a.file);im.alt="";d.appendChild(im);
+  var f=el("div","irform");f.style.maxWidth="none";
+  var r1=el("div","row2");r1.appendChild(field("Title",a,"title"));r1.appendChild(field("Size",a,"size"));f.appendChild(r1);
+  var r2=el("div","row2");r2.appendChild(field("Medium",a,"medium"));r2.appendChild(field("Price",a,"price"));f.appendChild(r2);
+  var r3=el("div","row2");r3.appendChild(field("Status",a,"status","select"));r3.appendChild(el("span"));f.appendChild(r3);
+  f.appendChild(field("Description",a,"description","area"));
+  var row=el("div","row");[["↑ Up",-1],["↓ Down",1]].forEach(function(x){var b=el("button","btn ghost small",x[0]);b.type="button";b.onclick=function(){var j=i+x[1];if(j<0||j>=D.art.length)return;var t=D.art[i];D.art[i]=D.art[j];D.art[j]=t;renderArt();mark()};row.appendChild(b)});
+  var del=el("button","btn ghost small danger","Delete");del.type="button";del.onclick=function(){if(!confirm("Remove this artwork from the shop? It goes when you publish."))return;var g=D.art.splice(i,1)[0];[g.file,g.thumb,g.view].forEach(function(p){if(!p)return;if(imgs[p])delete imgs[p];else if(dels.indexOf(p)<0)dels.push(p)});renderArt();mark()};row.appendChild(del);
+  f.appendChild(row);d.appendChild(f);L.appendChild(d)})}
+$("addart").onsubmit=function(e){e.preventDefault();var file=$("aphoto").files[0];if(!file)return;msg("Preparing the photo…");
+  Promise.all([shrink(file,1100,.74),shrink(file,700,.72)]).then(function(r){var id="art-"+Date.now(),big="images/"+id+".jpg",th="images/"+id+"-thumb.jpg";imgs[big]=r[0];imgs[th]=r[1];
+    var t=$("atitle").value.trim();D.art.unshift({file:big,thumb:th,view:big,w:r[1].w,h:r[1].h,title:t,alt:t?"Artwork: "+t:"Artwork by ir3d3um",size:$("asize").value.trim(),medium:$("amedium").value.trim(),price:$("aprice").value.trim(),status:$("astatus").value,description:$("adesc").value.trim()});
+    e.target.reset();renderArt();mark();msg("Added to the list. Press Publish all changes to put it live.")}).catch(function(){msg("That photo could not be read. Try a JPG or PNG.",1)})};
+
+/* ---------- blog */
+function slugify(s){return (s||"post").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"post"}
+function renderBlog(){var L=$("bloglist");L.innerHTML="";if(!D.blog.length){L.appendChild(el("p","hint","No posts yet."));return}
+  D.blog.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"")}).forEach(function(p){var i=D.blog.indexOf(p),d=el("div","item");var im=new Image();im.alt="";if(p.cover){im.src=src(p.cover)}else{im.style.display="none"}d.appendChild(im);
+    var t=el("div");t.appendChild(el("h2","",p.title));t.appendChild(el("p","hint",(p.status==="published"?"Published":"Draft")+" · "+p.date));if(p.excerpt)t.appendChild(el("p","",p.excerpt));
+    var row=el("div","row"),ed=el("button","btn ghost small","Edit"),tg=el("button","btn ghost small",p.status==="published"?"Unpublish":"Publish"),dl=el("button","btn ghost small danger","Delete");
+    ed.type=tg.type=dl.type="button";
+    ed.onclick=function(){editPost=i;$("bhead").textContent="Edit post";$("bsave").textContent="Save post";$("bcancel").hidden=false;$("btitle").value=p.title;$("bdate").value=p.date;$("bstatus").value=p.status;$("bexcerpt").value=p.excerpt||"";$("bbody").value=p.body||"";window.scrollTo({top:0,behavior:"smooth"})};
+    tg.onclick=function(){p.status=p.status==="published"?"draft":"published";renderBlog();mark()};
+    dl.onclick=function(){if(!confirm("Delete this post? It goes when you publish."))return;D.blog.splice(i,1);if(p.cover){if(imgs[p.cover])delete imgs[p.cover];else dels.push(p.cover)}renderBlog();mark()};
+    row.appendChild(ed);row.appendChild(tg);row.appendChild(dl);t.appendChild(row);d.appendChild(t);L.appendChild(d)})}
+function resetBlogForm(){editPost=-1;$("bform").reset();$("bdate").value=new Date().toISOString().slice(0,10);$("bhead").textContent="New blog post";$("bsave").textContent="Add post";$("bcancel").hidden=true}
+$("bcancel").onclick=resetBlogForm;
+$("bform").onsubmit=function(e){e.preventDefault();var file=$("bcover").files[0];
+  var p=editPost>=0?D.blog[editPost]:{slug:""};p.title=$("btitle").value.trim();p.date=$("bdate").value;p.status=$("bstatus").value;p.excerpt=$("bexcerpt").value.trim();p.body=$("bbody").value;
+  if(!p.slug){var s=slugify(p.title),k=s,n=2;while(D.blog.some(function(x){return x.slug===k}))k=s+"-"+n++;p.slug=k}
+  var done=function(){if(editPost<0)D.blog.push(p);resetBlogForm();renderBlog();mark();msg("Post saved in the list. Press Publish all changes to put it live.")};
+  if(file){shrink(file,1400,.78).then(function(r){var path="images/blog/"+p.slug+"-"+Date.now()+".jpg";if(p.cover){if(imgs[p.cover])delete imgs[p.cover];else dels.push(p.cover)}imgs[path]=r;p.cover=path;done()}).catch(function(){msg("That cover photo could not be read.",1)})}else done()};
+
+/* ---------- text, about, policies */
+var TEXT=[["Site name (header)","site","brand"],["Footer copyright line","site","copyright"],["Instagram link","site","instagram"],
+ ["Shop: browser tab title","home","pageTitle"],["Shop: main heading","home","title"],["Shop: line under the heading","home","text",2],["Shop: heading above the artworks","home","shopHeading"],
+ ["Commission: heading","commission","heading"],["Commission: intro","commission","lede",2],["Commission: step 1 title","commission","step1Title"],["Commission: step 1 text","commission","step1Text",2],["Commission: step 2 title","commission","step2Title"],["Commission: step 2 text","commission","step2Text",2],["Commission: step 3 title","commission","step3Title"],["Commission: step 3 text","commission","step3Text",2],
+ ["Contact: heading","contact","heading"],["Contact: intro","contact","lede",2],["Blog: heading","blog","heading"],["Blog: intro","blog","lede",2]];
+var ABOUT=[["Heading","about","heading"],["Quote","about","quote"],["Short line beside the quote","about","side",3],["About text","about","body",14],["Sign-off","about","signoff"]];
+var POL=[["Heading","policies","heading"],["Intro line","policies","lede",2],["Policies text","policies","body",28]];
+function fields(box,list){var B=$(box);B.innerHTML="";list.forEach(function(f){D.content[f[1]]=D.content[f[1]]||{};B.appendChild(field(f[0],D.content[f[1]],f[2],f[3]?"area":"input",f[3]))});
+  if(list===ABOUT||list===POL){var p=el("p","fmt","Formatting: blank line between paragraphs; ## heading; - bullet; 1. numbered; **bold**; [link text](https://...).");B.appendChild(p)}}
+$("ann").oninput=function(){D.site.announcement=this.value;mark()};
+
+/* ---------- load and publish */
+function load(){msg("Loading…");return Promise.all([getJSON("artworks.json",[]),getJSON("blog.json",[]),getJSON("content.json",{}),getJSON("site.json",{announcement:""})]).then(function(r){
+  D={art:r[0],blog:r[1],content:r[2],site:r[3]};O={art:JSON.stringify(r[0]),blog:JSON.stringify(r[1]),content:JSON.stringify(r[2]),site:JSON.stringify(r[3])};imgs={};dels=[];
+  $("login").hidden=true;$("app").hidden=false;$("publish").hidden=false;$("out").hidden=false;
+  renderArt();renderBlog();resetBlogForm();fields("textfields",TEXT);fields("aboutfields",ABOUT);fields("polfields",POL);$("ann").value=D.site.announcement||"";
+  O.content=JSON.stringify(D.content);mark();msg("")})}
+$("publish").onclick=function(){if(!changes())return;var btn=this;btn.disabled=true;msg("Publishing… please keep this page open.");
+  var files=[];
+  if(JSON.stringify(D.art)!==O.art)files.push({path:"artworks.json",text:JSON.stringify(D.art,null,2)});
+  if(JSON.stringify(D.blog)!==O.blog)files.push({path:"blog.json",text:JSON.stringify(D.blog,null,2)});
+  if(JSON.stringify(D.content)!==O.content)files.push({path:"content.json",text:JSON.stringify(D.content,null,2)});
+  if(JSON.stringify(D.site)!==O.site)files.push({path:"site.json",text:JSON.stringify(D.site,null,2)});
+  Object.keys(imgs).forEach(function(p){files.push({path:p,b64:imgs[p].b64})});
+  var head,base;
+  gh("/git/ref/heads/main").then(function(r){head=r.object.sha;return gh("/git/commits/"+head)}).then(function(c){base=c.tree.sha;
+    return Promise.all(files.map(function(f){return gh("/git/blobs",{method:"POST",body:{content:f.b64||b64utf8(f.text),encoding:"base64"}}).then(function(b){return{path:f.path,mode:"100644",type:"blob",sha:b.sha}})}))})
+  .then(function(tree){dels.forEach(function(p){tree.push({path:p,mode:"100644",type:"blob",sha:null})});return gh("/git/trees",{method:"POST",body:{base_tree:base,tree:tree}})})
+  .then(function(t){return gh("/git/commits",{method:"POST",body:{message:"Update site from the admin page",tree:t.sha,parents:[head]}})})
+  .then(function(c){return gh("/git/refs/heads/main",{method:"PATCH",body:{sha:c.sha}})})
+  .then(function(){O={art:JSON.stringify(D.art),blog:JSON.stringify(D.blog),content:JSON.stringify(D.content),site:JSON.stringify(D.site)};imgs={};dels=[];renderArt();renderBlog();mark();msg("Published. The live site updates within a minute or two.")})
+  .catch(function(e){btn.disabled=false;msg("Not published: "+e.message+". Nothing was changed; try again.",1)})};
+$("lf").onsubmit=function(e){e.preventDefault();S={o:$("lo").value.trim(),r:$("lr").value.trim(),t:$("lt").value.trim()};
+  load().then(function(){if($("rm").checked){try{localStorage.setItem("irAdmin2",JSON.stringify(S))}catch(x){}}}).catch(function(x){msg("Could not sign in: "+x.message,1)})};
+$("out").onclick=function(){if(changes()&&!confirm("You have unpublished changes. Sign out anyway?"))return;try{localStorage.removeItem("irAdmin2");localStorage.removeItem("irAdmin")}catch(x){}location.reload()};
+try{var sv=JSON.parse(localStorage.getItem("irAdmin2"));if(sv&&sv.t){S=sv;load().catch(function(){msg("Please sign in again.",1)})}}catch(x){}
+})();
+</script>
+</body>
+</html>

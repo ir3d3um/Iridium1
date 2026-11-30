@@ -27,7 +27,7 @@ A free website for GitHub Pages. Nothing here needs a paid licence.
 3. Commit. Within a minute or two the bot shrinks the photo, adds the artwork to the gallery and clears the inbox.
 You can do this from the GitHub app or website on your phone (Add file > Upload files).
 
-## 3. Add or edit artwork with the admin page
+## 3. The admin page (artworks, blog, page text, About, policies, banner)
 Open /admin.html on your site and sign in with your GitHub username, repository name and your access token (Contents: read and write for this repository only). Keep the token private.
 
 ## 4. Visitor tracking (free)
@@ -36,12 +36,12 @@ Open /admin.html on your site and sign in with your GitHub username, repository 
 3. In GoatCounter, Settings > Site > allow adding events from the page is on by default.
 You will see visitors, pages and countries, plus events named opened, enquire and wallview for each artwork. That tells you which pieces get attention. Time spent on a piece is not measured; opens and enquiries are the best signal.
 
-## 5. Contact and commission forms (free, FormSubmit)
-Messages from contact.html and commission.html go to your Gmail through FormSubmit, which is free and allows one photo attachment (under 5 MB).
-1. The address is set in site-config.js.
-2. The first message anyone sends triggers an activation email from FormSubmit to your Gmail. Click "Activate Form" in it. Only after that do messages arrive.
-3. FormSubmit then gives you a random code. Put it in site-config.js in place of your email (https://formsubmit.co/YOUR-CODE), so your address is no longer in the site files.
-Visitors see a thank-you page (thanks.html) after sending.
+## 5. Contact and commission forms (free, Google Forms)
+Messages from contact.html and commission.html are saved in the Google Form "ir3d3um enquiry", owned by ir3d3um@gmail.com. Your Gmail address is never in the site files.
+1. Read messages at forms.google.com > ir3d3um enquiry > Responses (you can also link a Google Sheet there).
+2. To get an email for each message: Responses > the three dots > "Get email notifications for new responses".
+3. The form link and question codes are in site-config.js (IR_GFORM). If you add, delete or rename questions in the form, the codes must be updated.
+4. Keep the form set to "Anyone with the link" and do not turn on "Collect email addresses" or "Limit to 1 response", or website messages will fail.
 
 ## 6. Protection, honestly
 - Right-click, drag and long-press saving are blocked on artwork, and printing is disabled.
@@ -107,3 +107,15 @@ Each account has a profile (name, phone, country), saved drawings and enquiries.
     }
 
 - Phone and country are stored under the visitor's own record and only they can read or change them.
+
+## 13. Admin page and blog (content manager)
+admin.html now edits everything: artworks, blog posts, page headings and texts, the About page, the policies and the sale banner. Changes stay in the page until you press Publish all changes, which saves them all to GitHub in one update; the site refreshes within a minute or two.
+- Page text lives in content.json; pages fill themselves from it (content.js).
+- Blog posts live in blog.json and show on blog.html. Drafts stay hidden. A published post with a future date appears on that date by itself.
+- Long texts use a simple format: blank line between paragraphs, "## " heading, "- " bullet, "1. " numbered, **bold**, [link text](https://...).
+
+## 14. Passwords
+Sign-up needs at least 8 characters with a letter and a number. In Firebase you can also set this under Authentication > Settings > Password policy, so it is enforced on Firebase's side too.
+
+## 15. Working on a branch
+Changes are reviewed before they reach the main site: upload them to a new branch, open the pull request, check it, then merge. GitHub Pages publishes only from main, so nothing changes on the live site until the merge.

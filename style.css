@@ -168,3 +168,25 @@ dialog::backdrop{background:#000c}
   .acts .btn{flex:1 1 auto}
   .closex{top:.6rem;right:.6rem}
 }
+
+/* rich text from the admin page */
+.prose h2,[data-rich] h2{font:500 1.6rem/1.2 var(--serif);margin:2rem 0 .5rem}
+.prose ul,.prose ol,[data-rich] ul,[data-rich] ol{max-width:62ch;padding-left:1.3rem}
+.prose li,[data-rich] li{margin:.35rem 0}
+
+/* blog */
+.posts{display:grid;gap:1.2rem;margin-top:.4rem}
+@media (min-width:760px){.posts{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}}
+.postcard{display:flex;flex-direction:column;background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;transition:transform .15s}
+.postcard:hover{transform:translateY(-2px)}
+.postcard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--tile)}
+.pc-text{padding:1rem 1.1rem 1.2rem}
+.pc-text h2{font:500 1.45rem/1.2 var(--serif);margin:.2rem 0 .4rem}
+.pc-text p{margin:0 0 .5rem;color:var(--ink-soft)}
+.pc-text .more{color:var(--seal);font-weight:500;font-size:.92rem}
+.pdate{color:var(--ink-soft);font-size:.85rem;margin:0}
+.post{max-width:44rem}
+.post h1{margin-bottom:.3rem}
+.post .back{color:var(--ink-soft);text-decoration:none;font-size:.92rem}
+.post #pcover{width:100%;border-radius:var(--r);margin:1.2rem 0;display:block}
+.post .prose p{font-size:1.05rem}

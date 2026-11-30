@@ -9,20 +9,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<meta name="ir-title" content="home.pageTitle">
 </head>
 <body>
 <header class="site-head"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="ir3d3um home"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1"/><text x="24" y="29" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="15" font-weight="600" fill="currentColor">ir3</text></svg><span>ir3d3um</span></a>
+  <a class="brand" href="index.html" aria-label="ir3d3um home"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1"/><text x="24" y="29" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="15" font-weight="600" fill="currentColor">ir3</text></svg><span data-c="site.brand">ir3d3um</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
-  <nav class="mainnav" id="mainnav" aria-label="Main"><a href="index.html">Shop</a><a href="commission.html">Commission</a><a href="about.html">About</a><a href="contact.html">Contact</a><span id="acctslot" style="display:contents"></span></nav>
+  <nav class="mainnav" id="mainnav" aria-label="Main"><a href="index.html">Shop</a><a href="commission.html">Commission</a><a href="about.html">About</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a><span id="acctslot" style="display:contents"></span></nav>
 </div></header>
 <main>
 <section class="wrap hero">
-  <h1>Original art on handmade paper</h1>
-  <p>Pen and ink, watercolour and organic pigments, made by hand in India. Every piece is one of a kind.</p>
+  <h1 data-c="home.title">Original art on handmade paper</h1>
+  <p data-c="home.text">Pen and ink, watercolour and organic pigments, made by hand in India. Every piece is one of a kind.</p>
 </section>
 <section class="wrap" id="shop" aria-labelledby="shoph">
-  <div class="shopbar"><h2 id="shoph">Shop originals<span class="count" id="count"></span></h2><div id="curslot"></div></div>
+  <div class="shopbar"><h2 id="shoph"><span data-c="home.shopHeading">Shop originals</span><span class="count" id="count"></span></h2><div id="curslot"></div></div>
   <div class="grid" id="grid"></div>
 </section>
 </main>
@@ -44,10 +45,11 @@
   <p class="fine">Drag the artwork to place it. Your photo stays on your device and is never uploaded.</p>
 </div></dialog>
 <footer class="site-foot"><div class="wrap">
-  <nav aria-label="Footer"><a href="index.html">Shop</a><a href="commission.html">Commission</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="policies.html">Shipping, returns and policies</a><a href="https://www.instagram.com/ir3d3um" target="_blank" rel="noopener">Instagram</a></nav>
-  <span>© 2026 ir3d3um. All artwork is copyrighted and may not be reproduced without permission.</span>
+  <nav aria-label="Footer"><a href="index.html">Shop</a><a href="commission.html">Commission</a><a href="about.html">About</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a><a href="policies.html">Shipping, returns and policies</a><a href="https://www.instagram.com/ir3d3um" target="_blank" rel="noopener">Instagram</a></nav>
+  <span data-c="site.copyright">© 2026 ir3d3um. All artwork is copyrighted and may not be reproduced without permission.</span>
 </div></footer>
 <script src="site-config.js"></script>
+<script src="content.js"></script>
 <script src="common.js"></script>
 <script src="firebase-config.js"></script>
 <script src="accounts.js"></script>
